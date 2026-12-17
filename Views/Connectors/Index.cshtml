@@ -1,0 +1,52 @@
+﻿@model List<SldNetwork.Web.Models.DataConnector>
+@{
+    ViewBag.Title = "Data Connectors";
+    bool canEdit = SldNetwork.Web.Services.CurrentUserHelper.HasRole(Context, "Admin", "Integrator");
+}
+
+<div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h2 style="margin:0;">Data Connectors (Nguồn dữ liệu chỉ đọc)</h2>
+        @if (canEdit)
+        {
+            <a href="@Url.Action("Create")" class="btn btn-primary">+ Thêm Connector</a>
+        }
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Tên Connector</th>
+                <th>Loại</th>
+                <th>Chi tiết</th>
+                <th>Cập nhật</th>
+                <th>Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var c in Model)
+            {
+                <tr>
+                    <td><strong>@c.Name</strong></td>
+                    <td><span class="badge badge-info">@c.Kind.ToUpperInvariant()</span></td>
+                    <td style="font-size:12px;color:#64748b;">
+                        @(c.Kind == "sqlserver" ? (c.QueryText ?? "") : "JSON Dataset")
+                    </td>
+                    <td style="font-size:12px;color:#64748b;">@c.UpdatedAtUtc.ToLocalTime().ToString("dd/MM HH:mm")</td>
+                    <td style="white-space:nowrap;">
+                        <a href="@Url.Action("Preview", new { id = c.Id })" class="btn btn-secondary" style="padding:4px 10px;font-size:12px;">Xem dữ liệu</a>
+                        @if (canEdit)
+                        {
+                            using (Html.BeginForm("Delete", "Connectors", FormMethod.Post, new { style = "display:inline;", onsubmit = "return confirm('Xóa connector này?');" }))
+                            {
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@c.Id" />
+                                <button type="submit" class="btn btn-danger" style="padding:4px 10px;font-size:12px;">Xóa</button>
+                            }
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

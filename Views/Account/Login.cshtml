@@ -1,0 +1,29 @@
+﻿@model SldNetwork.Web.Models.LoginViewModel
+@{
+    ViewBag.Title = "Đăng nhập";
+}
+
+<div class="card" style="max-width:440px;margin:40px auto;">
+    <h2 style="margin-top:0;">Đăng nhập SLD Network</h2>
+    <p style="font-size:13px;color:#64748b;">Tài khoản mặc định: <code>admin</code> / <code>Admin@12345</code></p>
+
+    @using (Html.BeginForm("Login", "Account", new { returnUrl = ViewBag.ReturnUrl }, FormMethod.Post))
+    {
+        @Html.AntiForgeryToken()
+        @Html.ValidationSummary(true, "", new { @class = "alert alert-error" })
+
+        <div class="form-group">
+            @Html.LabelFor(m => m.Username)
+            @Html.TextBoxFor(m => m.Username, new { @class = "form-control", autofocus = "autofocus" })
+            @Html.ValidationMessageFor(m => m.Username, "", new { style = "color:#dc2626;font-size:13px;" })
+        </div>
+
+        <div class="form-group">
+            @Html.LabelFor(m => m.Password)
+            @Html.PasswordFor(m => m.Password, new { @class = "form-control" })
+            @Html.ValidationMessageFor(m => m.Password, "", new { style = "color:#dc2626;font-size:13px;" })
+        </div>
+
+        <button type="submit" class="btn btn-primary">Đăng nhập</button>
+    }
+</div>

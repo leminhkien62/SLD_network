@@ -1,0 +1,43 @@
+﻿@model SldNetwork.Web.Models.PrinterInfo
+@{
+    ViewBag.Title = "Thêm máy in";
+}
+
+<div class="card" style="max-width:560px;">
+    <h2 style="margin-top:0;">Thêm máy in mới</h2>
+    @using (Html.BeginForm("Create", "Printers", FormMethod.Post))
+    {
+        @Html.AntiForgeryToken()
+        @Html.ValidationSummary(true, "", new { @class = "alert alert-error" })
+
+        <div class="form-group">
+            @Html.LabelFor(m => m.Name)
+            @Html.TextBoxFor(m => m.Name, new { @class = "form-control", placeholder = "Zebra ZD420 - Kho A" })
+            @Html.ValidationMessageFor(m => m.Name, "", new { style = "color:#dc2626;font-size:13px;" })
+        </div>
+
+        <div class="form-group">
+            @Html.LabelFor(m => m.Protocol)
+            @Html.DropDownListFor(m => m.Protocol, new SelectList(new[] { "tcp", "sidecar" }), new { @class = "form-control" })
+        </div>
+
+        <div class="form-group">
+            @Html.LabelFor(m => m.Address)
+            @Html.TextBoxFor(m => m.Address, new { @class = "form-control", placeholder = "192.168.1.50:9100 hoặc http://127.0.0.1:9200/print" })
+            @Html.ValidationMessageFor(m => m.Address, "", new { style = "color:#dc2626;font-size:13px;" })
+        </div>
+
+        <div class="form-group">
+            @Html.LabelFor(m => m.Dpi)
+            @Html.TextBoxFor(m => m.Dpi, new { @class = "form-control", type = "number" })
+        </div>
+
+        <div class="form-group">
+            @Html.LabelFor(m => m.AgentName)
+            @Html.TextBoxFor(m => m.AgentName, new { @class = "form-control", placeholder = "Để trống nếu server in trực tiếp, hoặc nhập: default-agent" })
+        </div>
+
+        <button type="submit" class="btn btn-primary">Lưu máy in</button>
+        <a href="@Url.Action("Index", "Printers")" class="btn btn-secondary">Quay lại</a>
+    }
+</div>

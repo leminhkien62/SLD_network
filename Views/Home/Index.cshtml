@@ -1,0 +1,80 @@
+﻿@model SldNetwork.Web.Models.DashboardViewModel
+@{
+    ViewBag.Title = "Tổng quan hệ thống";
+}
+
+<div class="grid">
+    <div class="stat">
+        <div class="stat-label">Mẫu tem (Templates)</div>
+        <div class="stat-val">@Model.TotalTemplates</div>
+    </div>
+    <div class="stat">
+        <div class="stat-label">Máy in</div>
+        <div class="stat-val">@Model.TotalPrinters</div>
+    </div>
+    <div class="stat">
+        <div class="stat-label">Tổng lệnh in</div>
+        <div class="stat-val">@Model.TotalJobs</div>
+    </div>
+    <div class="stat">
+        <div class="stat-label">Đang chờ / Lỗi</div>
+        <div class="stat-val">@Model.PendingJobs / <span style="color:#dc2626;">@Model.FailedJobs</span></div>
+    </div>
+    <div class="stat">
+        <div class="stat-label">Agent Online</div>
+        <div class="stat-val">@Model.OnlineAgents / @Model.Agents.Count</div>
+    </div>
+    <div class="stat">
+        <div class="stat-label">Connectors / Profiles</div>
+        <div class="stat-val">@Model.TotalConnectors / @Model.TotalProfiles</div>
+    </div>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+    <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+            <h3 style="margin:0;">Mẫu tem gần đây</h3>
+            <a href="@Url.Action("Index", "Templates")" class="btn btn-secondary" style="padding:5px 10px;font-size:12px;">Xem tất cả</a>
+        </div>
+        <table>
+            <thead>
+                <tr><th>Tên mẫu</th><th>Kích thước</th><th>Version</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var t in Model.RecentTemplates)
+                {
+                    <tr>
+                        <td><a href="@Url.Action("Design", "Templates", new { id = t.Id })"><strong>@t.Name</strong></a></td>
+                        <td>@t.WidthMm x @t.HeightMm mm</td>
+                        <td>@(t.PublishedVersion > 0 ? "v" + t.PublishedVersion : "Draft")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+            <h3 style="margin:0;">Lệnh in gần đây</h3>
+            <a href="@Url.Action("Create", "Jobs")" class="btn btn-primary" style="padding:5px 10px;font-size:12px;">+ Tạo lệnh in</a>
+        </div>
+        <table>
+            <thead>
+                <tr><th>Tem / Máy in</th><th>Bản</th><th>Trạng thái</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var j in Model.RecentJobs.Take(8))
+                {
+                    <tr>
+                        <td>
+                            <strong>@(j.TemplateName ?? "Raw")</strong>
+                            <div style="font-size:12px;color:#64748b;">@j.PrinterName</div>
+                        </td>
+                        <td>@j.Copies</td>
+                        <td><span class="badge @(j.State == "sent" ? "badge-ok" : (j.State == "failed" ? "badge-fail" : "badge-info"))">@j.State</span></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

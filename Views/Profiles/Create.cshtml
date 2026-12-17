@@ -1,0 +1,45 @@
+﻿@model SldNetwork.Web.Models.PrintProfile
+@{
+    ViewBag.Title = "Tạo Print Profile";
+    var templates = ViewBag.Templates as List<SldNetwork.Web.Models.LabelTemplate> ?? new List<SldNetwork.Web.Models.LabelTemplate>();
+    var printers = ViewBag.Printers as List<SldNetwork.Web.Models.PrinterInfo> ?? new List<SldNetwork.Web.Models.PrinterInfo>();
+    var connectors = ViewBag.Connectors as List<SldNetwork.Web.Models.DataConnector> ?? new List<SldNetwork.Web.Models.DataConnector>();
+}
+
+<div class="card" style="max-width:560px;margin:0 auto;">
+    <h2 style="margin-top:0;">Tạo Print Profile</h2>
+    @using (Html.BeginForm("Create", "Profiles", FormMethod.Post))
+    {
+        @Html.AntiForgeryToken()
+        @Html.ValidationSummary(true, "", new { @class = "alert alert-error" })
+
+        <div class="form-group">
+            @Html.LabelFor(m => m.Name)
+            @Html.TextBoxFor(m => m.Name, new { @class = "form-control", placeholder = "VD: In tem dây chuyền 1" })
+            @Html.ValidationMessageFor(m => m.Name, "", new { style = "color:#dc2626;font-size:13px;" })
+        </div>
+
+        <div class="form-group">
+            @Html.LabelFor(m => m.TemplateId)
+            @Html.DropDownListFor(m => m.TemplateId, new SelectList(templates, "Id", "Name"), "-- Chọn mẫu tem --", new { @class = "form-control" })
+        </div>
+
+        <div class="form-group">
+            @Html.LabelFor(m => m.PrinterId)
+            @Html.DropDownListFor(m => m.PrinterId, new SelectList(printers, "Id", "Name"), "-- Chọn máy in --", new { @class = "form-control" })
+        </div>
+
+        <div class="form-group">
+            @Html.LabelFor(m => m.ConnectorId)
+            @Html.DropDownListFor(m => m.ConnectorId, new SelectList(connectors, "Id", "Name"), "-- Dùng dữ liệu mẫu trên tem --", new { @class = "form-control" })
+        </div>
+
+        <div class="form-group">
+            @Html.LabelFor(m => m.Copies)
+            @Html.TextBoxFor(m => m.Copies, new { @class = "form-control", type = "number", min = "1", max = "500" })
+        </div>
+
+        <button type="submit" class="btn btn-primary">Lưu Profile</button>
+        <a href="@Url.Action("Index")" class="btn btn-secondary">Hủy</a>
+    }
+</div>

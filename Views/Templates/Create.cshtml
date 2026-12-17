@@ -1,0 +1,47 @@
+﻿@model SldNetwork.Web.Models.LabelTemplate
+@{
+    ViewBag.Title = "Tạo mẫu tem mới";
+}
+
+<div class="card" style="max-width:560px;margin:0 auto;">
+    <h2 style="margin-top:0;">Tạo mẫu tem mới</h2>
+    @using (Html.BeginForm("Create", "Templates", FormMethod.Post))
+    {
+        @Html.AntiForgeryToken()
+        @Html.ValidationSummary(true, "", new { @class = "alert alert-error" })
+
+        <div class="form-group">
+            @Html.LabelFor(m => m.Name)
+            @Html.TextBoxFor(m => m.Name, new { @class = "form-control", placeholder = "VD: Tem thùng carton 100x60" })
+            @Html.ValidationMessageFor(m => m.Name, "", new { style = "color:#dc2626;font-size:13px;" })
+        </div>
+
+        <div class="form-group">
+            @Html.LabelFor(m => m.Folder)
+            @Html.TextBoxFor(m => m.Folder, new { @class = "form-control", placeholder = "Sản xuất / Kho / Vận chuyển" })
+        </div>
+
+        <div class="form-group">
+            @Html.LabelFor(m => m.Tags)
+            @Html.TextBoxFor(m => m.Tags, new { @class = "form-control", placeholder = "carton, barcode, qr" })
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;">
+            <div class="form-group">
+                @Html.LabelFor(m => m.WidthMm)
+                @Html.TextBoxFor(m => m.WidthMm, new { @class = "form-control", type = "number", step = "0.5" })
+            </div>
+            <div class="form-group">
+                @Html.LabelFor(m => m.HeightMm)
+                @Html.TextBoxFor(m => m.HeightMm, new { @class = "form-control", type = "number", step = "0.5" })
+            </div>
+            <div class="form-group">
+                @Html.LabelFor(m => m.Dpi)
+                @Html.DropDownListFor(m => m.Dpi, new SelectList(new[] { 203, 300, 600 }), new { @class = "form-control" })
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Tạo & Mở trình thiết kế</button>
+        <a href="@Url.Action("Index")" class="btn btn-secondary">Hủy</a>
+    }
+</div>

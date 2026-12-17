@@ -1,0 +1,43 @@
+﻿@model List<SldNetwork.Web.Models.PrinterInfo>
+@{
+    ViewBag.Title = "Danh sách máy in";
+}
+
+<div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h2 style="margin:0;">Máy in</h2>
+        <a href="@Url.Action("Create", "Printers")" class="btn btn-primary">+ Thêm máy in</a>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Tên máy in</th>
+                <th>Địa chỉ / URL</th>
+                <th>Giao thức</th>
+                <th>DPI</th>
+                <th>Agent</th>
+                <th>Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var p in Model)
+            {
+                <tr>
+                    <td><strong>@p.Name</strong></td>
+                    <td><code>@p.Address</code></td>
+                    <td>@p.Protocol</td>
+                    <td>@p.Dpi</td>
+                    <td>@(string.IsNullOrWhiteSpace(p.AgentName) ? "Server trực tiếp" : p.AgentName)</td>
+                    <td>
+                        @using (Html.BeginForm("Delete", "Printers", new { id = p.Id }, FormMethod.Post, new { style = "display:inline;" }))
+                        {
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-danger" onclick="return confirm('Xóa máy in này?');">Xóa</button>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

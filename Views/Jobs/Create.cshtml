@@ -1,0 +1,88 @@
+﻿@model SldNetwork.Web.Models.PrintJob
+@{
+    ViewBag.Title = "Tạo lệnh in";
+    var printers = ViewBag.Printers as List<SldNetwork.Web.Models.PrinterInfo> ?? new List<SldNetwork.Web.Models.PrinterInfo>();
+    var templates = ViewBag.Templates as List<SldNetwork.Web.Models.LabelTemplate> ?? new List<SldNetwork.Web.Models.LabelTemplate>();
+}
+
+<div class="card" style="max-width:720px;margin:0 auto;">
+    <h2 style="margin-top:0;">Tạo lệnh in mới</h2>
+    @if (!printers.Any())
+    {
+        <div class="alert alert-error">
+            Chưa có máy in nào. Vui lòng <a href="@Url.Action("Create", "Printers")">thêm máy in</a> trước.
+        </div>
+    }
+    else
+    {
+        using (Html.BeginForm("Create", "Jobs", FormMethod.Post))
+        {
+            @Html.AntiForgeryToken()
+            @Html.ValidationSummary(true, "", new { @class = "alert alert-error" })
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+                <div class="form-group">
+                    @Html.LabelFor(m => m.PrinterId)
+                    @Html.DropDownListFor(m => m.PrinterId, new SelectList(printers, "Id", "Name", Model.PrinterId), "-- Chọn máy in --", new { @class = "form-control" })
+                    @Html.ValidationMessageFor(m => m.PrinterId, "", new { style = "color:#dc2626;font-size:13px;" })
+                </div>
+
+                <div class="form-group">
+                    @Html.LabelFor(m => m.Copies)
+                    @Html.TextBoxFor(m => m.Copies, new { @class = "form-control", type = "number", min = "1", max = "500" })
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Chế độ in</label>
+                <div style="display:flex;gap:16px;font-size:14px;">
+                    <label style="font-weight:normal;cursor:pointer;">
+                        <input type="radio" name="mode" value="template" checked onchange="toggleMode('template')" /> In theo Mẫu tem (Template)
+                    </label>
+                    <label style="font-weight:normal;cursor:pointer;">
+                        <input type="radio" name="mode" value="raw" onchange="toggleMode('raw')" /> Nhập mã lệnh thô (ZPL / TSPL / Text)
+                    </label>
+                </div>
+            </div>
+
+            <div id="boxTemplate">
+                <div style="display:grid;grid-template-columns:2fr 1fr;gap:14px;">
+                    <div class="form-group">
+                        <label>Chọn mẫu tem</label>
+                        @Html.DropDownListFor(m => m.TemplateId, new SelectList(templates, "Id", "Name", Model.TemplateId), "-- Chọn mẫu tem --", new { @class = "form-control" })
+                    </div>
+                    <div class="form-group">
+                        <label>Ngôn ngữ máy in</label>
+                        <select name="codeFormat" class="form-control">
+                            <option value="zpl">ZPL (Zebra)</option>
+                            <option value="tspl">TSPL (TSC / Xprinter)</option>
+                            <option value="epl">EPL</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Dữ liệu đổ vào tem (JSON)</label>
+                    @Html.TextAreaFor(m => m.DataSnapshotJson, new { @class = "form-control", rows = 5, style = "max-width:100%;font-family:Consolas,monospace;font-size:13px;" })
+                </div>
+            </div>
+
+            <div id="boxRaw" style="display:none;">
+                <div class="form-group">
+                    @Html.LabelFor(m => m.PayloadText)
+                    @Html.TextAreaFor(m => m.PayloadText, new { @class = "form-control", rows = 7, style = "max-width:100%;font-family:Consolas,monospace;font-size:13px;" })
+                    @Html.ValidationMessageFor(m => m.PayloadText, "", new { style = "color:#dc2626;font-size:13px;" })
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Gửi lệnh in</button>
+            <a href="@Url.Action("Index")" class="btn btn-secondary">Hủy</a>
+        }
+    }
+</div>
+
+<script>
+    function toggleMode(m) {
+        document.getElementById('boxTemplate').style.display = (m === 'template') ? 'block' : 'none';
+        document.getElementById('boxRaw').style.display = (m === 'raw') ? 'block' : 'none';
+    }
+</script>

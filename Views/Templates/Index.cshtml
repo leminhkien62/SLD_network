@@ -1,0 +1,106 @@
+﻿@model List<SldNetwork.Web.Models.LabelTemplate>
+@{
+    ViewBag.Title = "Thư viện mẫu tem";
+    var folders = ViewBag.Folders as List<string> ?? new List<string>();
+    var query = ViewBag.Query as string ?? "";
+    var activeFolder = ViewBag.Folder as string ?? "";
+    bool canEdit = SldNetwork.Web.Services.CurrentUserHelper.HasRole(Context, "Admin", "Designer", "Integrator");
+}
+
+<div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+        <h2 style="margin:0;">Thư viện mẫu tem nhãn</h2>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            @if (canEdit)
+            {
+                <a href="@Url.Action("Create")" class="btn btn-primary">+ Tạo mẫu tem mới</a>
+                using (Html.BeginForm("ImportSld", "Templates", FormMethod.Post, new { enctype = "multipart/form-data", style = "display:inline-flex;gap:6px;align-items:center;" }))
+                {
+                    @Html.AntiForgeryToken()
+                    <input type="file" name="file" accept=".json,.sld" style="font-size:12px;max-width:190px;" />
+                    <button type="submit" class="btn btn-secondary">Import .sld</button>
+                }
+            }
+        </div>
+    </div>
+
+    <form method="get" style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;">
+        <input type="text" name="q" value="@query" placeholder="Tìm theo tên hoặc tag..." class="form-control" style="max-width:260px;" />
+        <select name="folder" class="form-control" style="max-width:180px;">
+            <option value="">-- Tất cả thư mục --</option>
+            @foreach (var f in folders)
+            {
+                <option value="@f" @(f == activeFolder ? "selected" : "")>@f</option>
+            }
+        </select>
+        <button type="submit" class="btn btn-secondary">Lọc</button>
+    </form>
+
+    <table>
+        <thead>
+            <tr>
+                <th></th>
+                <th>Tên mẫu tem</th>
+                <th>Thư mục / Tags</th>
+                <th>Kích thước</th>
+                <th>Phiên bản</th>
+                <th>Cập nhật</th>
+                <th>Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var t in Model)
+            {
+                <tr>
+                    <td style="width:32px;text-align:center;">
+                        @using (Html.BeginForm("ToggleFavorite", "Templates", FormMethod.Post, new { style = "display:inline;" }))
+                        {
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@t.Id" />
+                            <button type="submit" title="Yêu thích" style="background:none;border:none;cursor:pointer;font-size:18px;color:@(t.IsFavorite ? "#eab308" : "#cbd5e1");">★</button>
+                        }
+                    </td>
+                    <td>
+                        <strong><a href="@Url.Action("Design", new { id = t.Id })" style="color:#0f172a;text-decoration:none;">@t.Name</a></strong>
+                    </td>
+                    <td>
+                        <span class="badge badge-info">@(t.Folder ?? "Chung")</span>
+                        @if (!string.IsNullOrWhiteSpace(t.Tags))
+                        {
+                            <span style="font-size:12px;color:#64748b;">@t.Tags</span>
+                        }
+                    </td>
+                    <td>@t.WidthMm x @t.HeightMm mm (@t.Dpi DPI)</td>
+                    <td>
+                        @if (t.PublishedVersion > 0)
+                        {
+                            <span class="badge badge-ok">v@(t.PublishedVersion) (Published)</span>
+                        }
+                        else
+                        {
+                            <span class="badge badge-warn">Draft</span>
+                        }
+                    </td>
+                    <td style="font-size:12px;color:#64748b;">
+                        @t.UpdatedAtUtc.ToLocalTime().ToString("dd/MM HH:mm")
+                        <div>@(t.UpdatedBy ?? "-")</div>
+                    </td>
+                    <td style="white-space:nowrap;">
+                        <a href="@Url.Action("Design", new { id = t.Id })" class="btn btn-primary" style="padding:5px 10px;font-size:12px;">Thiết kế</a>
+                        <a href="@Url.Action("Create", "Jobs", new { templateId = t.Id })" class="btn btn-secondary" style="padding:5px 10px;font-size:12px;">In tem</a>
+                        <a href="@Url.Action("ExportSld", new { id = t.Id })" class="btn btn-secondary" style="padding:5px 10px;font-size:12px;">Export</a>
+                        @if (canEdit)
+                        {
+                            using (Html.BeginForm("Delete", "Templates", FormMethod.Post, new { style = "display:inline;", onsubmit = "return confirm('Xóa mẫu tem này?');" }))
+                            {
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@t.Id" />
+                                <button type="submit" class="btn btn-danger" style="padding:5px 10px;font-size:12px;">Xóa</button>
+                            }
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

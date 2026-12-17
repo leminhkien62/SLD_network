@@ -1,0 +1,85 @@
+﻿@model List<SldNetwork.Web.Models.PrintJob>
+@{
+    ViewBag.Title = "Lịch sử lệnh in";
+    bool canPrint = SldNetwork.Web.Services.CurrentUserHelper.HasRole(Context, "Admin", "Operator", "Designer", "Integrator");
+}
+
+<div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h2 style="margin:0;">Danh sách lệnh in (Print Jobs)</h2>
+        @if (canPrint)
+        {
+            <a href="@Url.Action("Create")" class="btn btn-primary">+ Tạo lệnh in</a>
+        }
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Job ID</th>
+                <th>Mẫu tem / Máy in</th>
+                <th>Số bản</th>
+                <th>Trạng thái</th>
+                <th>Người tạo / Agent</th>
+                <th>Thời gian</th>
+                <th>Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var j in Model)
+            {
+                <tr>
+                    <td><code>@j.Id.Substring(0, 8)</code></td>
+                    <td>
+                        <div><strong>@(j.TemplateName ?? "Raw Payload")</strong> @(j.TemplateVersion > 0 ? "(v" + j.TemplateVersion + ")" : "")</div>
+                        <div style="font-size:12px;color:#64748b;">@j.PrinterName (@j.Protocol)</div>
+                    </td>
+                    <td>@j.Copies</td>
+                    <td>
+                        @if (j.State == "sent")
+                        {
+                            <span class="badge badge-ok">Đã in</span>
+                        }
+                        else if (j.State == "failed")
+                        {
+                            <span class="badge badge-fail" title="@j.LastError">Lỗi</span>
+                        }
+                        else if (j.State == "cancelled")
+                        {
+                            <span class="badge badge-warn">Đã hủy</span>
+                        }
+                        else
+                        {
+                            <span class="badge badge-info">@j.State</span>
+                        }
+                    </td>
+                    <td style="font-size:12px;">
+                        <div>@(j.CreatedBy ?? "-")</div>
+                        <div style="color:#64748b;">Agent: @(j.ClaimedByAgent ?? "Direct")</div>
+                    </td>
+                    <td style="font-size:12px;color:#64748b;">@j.CreatedAtUtc.ToLocalTime().ToString("dd/MM HH:mm:ss")</td>
+                    <td style="white-space:nowrap;">
+                        @if (canPrint)
+                        {
+                            using (Html.BeginForm("Reprint", "Jobs", FormMethod.Post, new { style = "display:inline;" }))
+                            {
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@j.Id" />
+                                <button type="submit" class="btn btn-secondary" style="padding:4px 10px;font-size:12px;">In lại (Reprint)</button>
+                            }
+                            if (j.State == "pending")
+                            {
+                                using (Html.BeginForm("Cancel", "Jobs", FormMethod.Post, new { style = "display:inline;" }))
+                                {
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@j.Id" />
+                                    <button type="submit" class="btn btn-danger" style="padding:4px 10px;font-size:12px;">Hủy</button>
+                                }
+                            }
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

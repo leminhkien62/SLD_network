@@ -1,0 +1,55 @@
+﻿@model SldNetwork.Web.Models.DataConnector
+@{
+    ViewBag.Title = "Thêm Data Connector";
+}
+
+<div class="card" style="max-width:640px;margin:0 auto;">
+    <h2 style="margin-top:0;">Thêm Data Connector (Chỉ đọc)</h2>
+    @using (Html.BeginForm("Create", "Connectors", FormMethod.Post))
+    {
+        @Html.AntiForgeryToken()
+        @Html.ValidationSummary(true, "", new { @class = "alert alert-error" })
+
+        <div class="form-group">
+            @Html.LabelFor(m => m.Name)
+            @Html.TextBoxFor(m => m.Name, new { @class = "form-control", placeholder = "VD: ERP Lệnh sản xuất" })
+            @Html.ValidationMessageFor(m => m.Name, "", new { style = "color:#dc2626;font-size:13px;" })
+        </div>
+
+        <div class="form-group">
+            @Html.LabelFor(m => m.Kind)
+            @Html.DropDownListFor(m => m.Kind, new SelectList(new[] {
+                new { Value = "json", Text = "JSON Dataset (Nhập trực tiếp)" },
+                new { Value = "sqlserver", Text = "SQL Server (SELECT chỉ đọc)" }
+            }, "Value", "Text", Model.Kind), new { @class = "form-control", onchange = "toggleKind(this.value)" })
+        </div>
+
+        <div id="boxSql" style="display:none;">
+            <div class="form-group">
+                @Html.LabelFor(m => m.ConnectionString)
+                @Html.TextBoxFor(m => m.ConnectionString, new { @class = "form-control", style = "max-width:100%;", placeholder = "Server=localhost;Database=ERP;User Id=readonly;Password=...;" })
+            </div>
+            <div class="form-group">
+                @Html.LabelFor(m => m.QueryText)
+                @Html.TextAreaFor(m => m.QueryText, new { @class = "form-control", rows = 4, style = "max-width:100%;font-family:Consolas,monospace;", placeholder = "SELECT TOP 50 sku, name, lot, qty FROM WorkOrders" })
+            </div>
+        </div>
+
+        <div id="boxJson">
+            <div class="form-group">
+                @Html.LabelFor(m => m.SampleJson)
+                @Html.TextAreaFor(m => m.SampleJson, new { @class = "form-control", rows = 6, style = "max-width:100%;font-family:Consolas,monospace;font-size:13px;" })
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Lưu Connector</button>
+        <a href="@Url.Action("Index")" class="btn btn-secondary">Hủy</a>
+    }
+</div>
+
+<script>
+    function toggleKind(k) {
+        document.getElementById('boxSql').style.display = (k === 'sqlserver') ? 'block' : 'none';
+        document.getElementById('boxJson').style.display = (k === 'json') ? 'block' : 'none';
+    }
+</script>

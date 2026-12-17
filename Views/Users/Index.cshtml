@@ -1,0 +1,85 @@
+﻿@model List<SldNetwork.Web.Models.UserAccount>
+@{
+    ViewBag.Title = "Quản lý tài khoản & Phân quyền";
+}
+
+<div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h2 style="margin:0;">Tài khoản người dùng (RBAC)</h2>
+        <a href="@Url.Action("Create")" class="btn btn-primary">+ Tạo tài khoản</a>
+    </div>
+    <p style="font-size:13px;color:#64748b;margin-top:6px;">
+        Vai trò: <strong>Admin</strong> (Toàn quyền), <strong>Integrator</strong> (Máy in, Agent, Connector), <strong>Designer</strong> (Thiết kế & xuất bản tem), <strong>Operator</strong> (Tạo lệnh in & chạy Profile), <strong>Auditor</strong> (Chỉ xem Audit).
+    </p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Username</th>
+                <th>Họ tên / Email</th>
+                <th>Vai trò</th>
+                <th>Trạng thái</th>
+                <th>Đặt lại mật khẩu</th>
+                <th>Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var u in Model)
+            {
+                <tr>
+                    <td><strong>@u.Username</strong></td>
+                    <td>
+                        <div>@(string.IsNullOrWhiteSpace(u.DisplayName) ? u.Username : u.DisplayName)</div>
+                        <div style="font-size:12px;color:#64748b;">@(u.Email ?? "-")</div>
+                    </td>
+                    <td>
+                        @using (Html.BeginForm("UpdateRole", "Users", FormMethod.Post, new { style = "display:flex;gap:6px;align-items:center;" }))
+                        {
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="username" value="@u.Username" />
+                            <select name="role" class="form-control" style="width:130px;padding:4px 6px;">
+                                @foreach (var r in SldNetwork.Web.Models.AppRoles.All)
+                                {
+                                    <option value="@r" @(u.Role == r ? "selected" : "")>@r</option>
+                                }
+                            </select>
+                            <button type="submit" class="btn btn-secondary" style="padding:4px 8px;font-size:12px;">Lưu</button>
+                        }
+                    </td>
+                    <td>
+                        @if (u.IsActive)
+                        {
+                            <span class="badge badge-ok">Hoạt động</span>
+                        }
+                        else
+                        {
+                            <span class="badge badge-fail">Đã khóa</span>
+                        }
+                    </td>
+                    <td>
+                        @using (Html.BeginForm("ResetPassword", "Users", FormMethod.Post, new { style = "display:flex;gap:6px;align-items:center;" }))
+                        {
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="username" value="@u.Username" />
+                            <input type="password" name="newPassword" placeholder="Mật khẩu mới (>=8)" class="form-control" style="width:150px;padding:4px 8px;" />
+                            <button type="submit" class="btn btn-secondary" style="padding:4px 8px;font-size:12px;">Đặt lại</button>
+                        }
+                    </td>
+                    <td>
+                        @if (!string.Equals(u.Username, "admin", System.StringComparison.OrdinalIgnoreCase))
+                        {
+                            using (Html.BeginForm("ToggleActive", "Users", FormMethod.Post, new { style = "display:inline;" }))
+                            {
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="username" value="@u.Username" />
+                                <button type="submit" class="btn @(u.IsActive ? "btn-danger" : "btn-primary")" style="padding:4px 10px;font-size:12px;">
+                                    @(u.IsActive ? "Khóa" : "Mở khóa")
+                                </button>
+                            }
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

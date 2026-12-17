@@ -1,0 +1,47 @@
+﻿@model List<Dictionary<string, object>>
+@{
+    var conn = ViewBag.Connector as SldNetwork.Web.Models.DataConnector;
+    var err = ViewBag.Error as string;
+    ViewBag.Title = "Xem trước dữ liệu - " + (conn?.Name ?? "");
+}
+
+<div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h2 style="margin:0;">Xem trước dữ liệu: @(conn?.Name)</h2>
+        <a href="@Url.Action("Index")" class="btn btn-secondary">← Quay lại</a>
+    </div>
+
+    @if (!string.IsNullOrEmpty(err))
+    {
+        <div class="alert alert-error" style="margin-top:12px;">@err</div>
+    }
+    else if (!Model.Any())
+    {
+        <p style="color:#64748b;margin-top:12px;">Không có dữ liệu.</p>
+    }
+    else
+    {
+        var cols = Model.First().Keys.ToList();
+        <table>
+            <thead>
+                <tr>
+                    @foreach (var col in cols)
+                    {
+                        <th>@col</th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var row in Model)
+                {
+                    <tr>
+                        @foreach (var col in cols)
+                        {
+                            <td>@(row.ContainsKey(col) && row[col] != null ? row[col].ToString() : "")</td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>

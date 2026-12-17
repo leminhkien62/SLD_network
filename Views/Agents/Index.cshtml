@@ -1,0 +1,67 @@
+﻿@model List<SldNetwork.Web.Models.AgentInfo>
+@{
+    ViewBag.Title = "Quản lý Print Agents";
+    bool canEdit = SldNetwork.Web.Services.CurrentUserHelper.HasRole(Context, "Admin", "Integrator");
+}
+
+<div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+        <h2 style="margin:0;">Print Agents (Kết nối máy in nội bộ qua Outbound HTTPS)</h2>
+        @if (canEdit)
+        {
+            using (Html.BeginForm("Create", "Agents", FormMethod.Post, new { style = "display:flex;gap:8px;align-items:center;" }))
+            {
+                @Html.AntiForgeryToken()
+                <input type="text" name="name" placeholder="Tên agent (VD: factory-pc-01)" class="form-control" style="width:220px;" required />
+                <button type="submit" class="btn btn-primary">+ Tạo Agent & Token</button>
+            }
+        }
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Tên Agent</th>
+                <th>Trạng thái</th>
+                <th>Platform / Hostname</th>
+                <th>Phiên bản</th>
+                <th>Heartbeat</th>
+                <th>Lần cuối thấy</th>
+                <th>Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var a in Model)
+            {
+                <tr>
+                    <td><strong>@a.Name</strong></td>
+                    <td>
+                        @if (a.IsOnline)
+                        {
+                            <span class="badge badge-ok">Online</span>
+                        }
+                        else
+                        {
+                            <span class="badge badge-warn">Offline</span>
+                        }
+                    </td>
+                    <td>@(a.Platform ?? "-") / @(a.Hostname ?? "-")</td>
+                    <td>@(a.Version ?? "-")</td>
+                    <td>@(a.HeartbeatSeconds)s</td>
+                    <td style="font-size:12px;color:#64748b;">@(a.LastSeenUtc == System.DateTime.MinValue ? "Chưa kết nối" : a.LastSeenUtc.ToLocalTime().ToString("dd/MM HH:mm:ss"))</td>
+                    <td>
+                        @if (canEdit)
+                        {
+                            using (Html.BeginForm("Delete", "Agents", FormMethod.Post, new { style = "display:inline;", onsubmit = "return confirm('Xóa Agent này?');" }))
+                            {
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="name" value="@a.Name" />
+                                <button type="submit" class="btn btn-danger" style="padding:4px 10px;font-size:12px;">Xóa</button>
+                            }
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

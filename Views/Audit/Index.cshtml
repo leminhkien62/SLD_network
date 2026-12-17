@@ -1,0 +1,35 @@
+﻿@model List<SldNetwork.Web.Models.AuditEntry>
+@{
+    ViewBag.Title = "Nhật ký hệ thống (Audit Log)";
+}
+
+<div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h2 style="margin:0;">Nhật ký hệ thống (Audit Log)</h2>
+        <a href="@Url.Action("ExportJsonl")" class="btn btn-secondary">Export JSONL</a>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Thời gian</th>
+                <th>Người dùng</th>
+                <th>Hành động</th>
+                <th>Đối tượng</th>
+                <th>Chi tiết</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var a in Model)
+            {
+                <tr>
+                    <td style="font-size:12px;color:#64748b;">@a.TimestampUtc.ToLocalTime().ToString("dd/MM/yyyy HH:mm:ss")</td>
+                    <td><strong>@a.Username</strong></td>
+                    <td><span class="badge badge-info">@a.Action</span></td>
+                    <td style="font-size:12px;">@a.TargetType <code>@a.TargetId</code></td>
+                    <td style="font-size:12px;color:#475569;">@(a.Details ?? "-")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

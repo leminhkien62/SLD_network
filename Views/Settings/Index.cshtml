@@ -1,0 +1,40 @@
+﻿@model SldNetwork.Web.Models.SiteSettings
+@{
+    ViewBag.Title = "Cấu hình hệ thống & Thương hiệu";
+}
+
+<div class="card" style="max-width:560px;margin:0 auto;">
+    <h2 style="margin-top:0;">Cấu hình hệ thống & Thương hiệu</h2>
+    @using (Html.BeginForm("Index", "Settings", FormMethod.Post))
+    {
+        @Html.AntiForgeryToken()
+        @Html.ValidationSummary(true, "", new { @class = "alert alert-error" })
+
+        <div class="form-group">
+            @Html.LabelFor(m => m.DisplayName)
+            @Html.TextBoxFor(m => m.DisplayName, new { @class = "form-control" })
+        </div>
+
+        <div class="form-group">
+            @Html.LabelFor(m => m.LegalName)
+            @Html.TextBoxFor(m => m.LegalName, new { @class = "form-control" })
+        </div>
+
+        <div class="form-group">
+            @Html.LabelFor(m => m.LoginMessage)
+            @Html.TextBoxFor(m => m.LoginMessage, new { @class = "form-control" })
+        </div>
+
+        <div class="form-group">
+            @Html.LabelFor(m => m.SupportEmail)
+            @Html.TextBoxFor(m => m.SupportEmail, new { @class = "form-control" })
+        </div>
+
+        <div class="form-group">
+            @Html.LabelFor(m => m.DefaultDpi)
+            @Html.DropDownListFor(m => m.DefaultDpi, new SelectList(new[] { 203, 300, 600 }, Model.DefaultDpi), new { @class = "form-control" })
+        </div>
+
+        <button type="submit" class="btn btn-primary">Lưu cấu hình</button>
+    }
+</div>

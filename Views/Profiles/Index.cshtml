@@ -1,0 +1,64 @@
+﻿@model List<SldNetwork.Web.Models.PrintProfile>
+@{
+    ViewBag.Title = "Print Profiles";
+    var templates = ViewBag.Templates as Dictionary<string, string> ?? new Dictionary<string, string>();
+    var printers = ViewBag.Printers as Dictionary<string, string> ?? new Dictionary<string, string>();
+    var connectors = ViewBag.Connectors as Dictionary<string, string> ?? new Dictionary<string, string>();
+    bool canEdit = SldNetwork.Web.Services.CurrentUserHelper.HasRole(Context, "Admin", "Integrator", "Designer");
+    bool canRun = SldNetwork.Web.Services.CurrentUserHelper.HasRole(Context, "Admin", "Integrator", "Designer", "Operator");
+}
+
+<div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h2 style="margin:0;">Print Profiles (Kết hợp Tem + Máy in + Dữ liệu)</h2>
+        @if (canEdit)
+        {
+            <a href="@Url.Action("Create")" class="btn btn-primary">+ Tạo Profile</a>
+        }
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Tên Profile</th>
+                <th>Mẫu tem</th>
+                <th>Máy in</th>
+                <th>Nguồn dữ liệu</th>
+                <th>Số bản</th>
+                <th>Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var p in Model)
+            {
+                <tr>
+                    <td><strong>@p.Name</strong></td>
+                    <td>@(templates.ContainsKey(p.TemplateId ?? "") ? templates[p.TemplateId] : "-")</td>
+                    <td>@(printers.ContainsKey(p.PrinterId ?? "") ? printers[p.PrinterId] : "-")</td>
+                    <td>@(string.IsNullOrEmpty(p.ConnectorId) ? "Dữ liệu mẫu trên tem" : (connectors.ContainsKey(p.ConnectorId) ? connectors[p.ConnectorId] : "-"))</td>
+                    <td>@p.Copies</td>
+                    <td style="white-space:nowrap;">
+                        @if (canRun)
+                        {
+                            using (Html.BeginForm("Run", "Profiles", FormMethod.Post, new { style = "display:inline;" }))
+                            {
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@p.Id" />
+                                <button type="submit" class="btn btn-primary" style="padding:4px 10px;font-size:12px;">▶ Chạy in hàng loạt</button>
+                            }
+                        }
+                        @if (canEdit)
+                        {
+                            using (Html.BeginForm("Delete", "Profiles", FormMethod.Post, new { style = "display:inline;", onsubmit = "return confirm('Xóa profile này?');" }))
+                            {
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@p.Id" />
+                                <button type="submit" class="btn btn-danger" style="padding:4px 10px;font-size:12px;">Xóa</button>
+                            }
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
